@@ -1,0 +1,13 @@
+{
+  "name": "elffuss-calendar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Elffuss Calendar: a calendar that keeps your days on your own device.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "e2e": "node tests/e2e/run.mjs",
+    "serve": "node tests/e2e/serve.mjs"
+  }
+}
