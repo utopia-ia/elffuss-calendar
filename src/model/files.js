@@ -74,7 +74,8 @@ export function summary(read) {
 
 /** The name a new calendar gets from a file: its X-WR-CALNAME or file name, never an e-mail address. */
 export function calendarNameFor(cal, fallback) {
-  return safeCalendarName(cal.name, safeCalendarName(baseName(cal.fileName), fallback));
+  if (cal.name) return safeCalendarName(cal.name, fallback);
+  return safeCalendarName(baseName(cal.fileName), fallback);
 }
 
 function newer(ev, existing) {
@@ -118,13 +119,15 @@ export async function applyImport(store, read, choice, now = Date.now()) {
     for (const ev of cal.events) {
       const id = await docIdFor(ev.values.uid, ev.values.recurrence_id || null);
       const existing = store.get(colId, id);
-      if (existing && !newer(ev, existing)) { res.skipped++; continue; }
+      // Counts are of events as the sheet shows them; a changed single occurrence is part of its event.
+      const count = ev.values.recurrence_id ? 0 : 1;
+      if (existing && !newer(ev, existing)) { res.skipped += count; continue; }
       const set = { ...ev.values, x: ev.x || null };
       if (!set.recurrence_id) delete set.recurrence_id;
       if (existing) {
         for (const k of Object.keys(existing)) if (!(k in set)) set[k] = null;
-        res.updated++;
-      } else res.added++;
+        res.updated += count;
+      } else res.added += count;
       ops.push({ doc: id, set });
       if (ev.alarms?.length) prefs.push({ doc: alarmKey(colId, id), set: { list: ev.alarms } });
     }

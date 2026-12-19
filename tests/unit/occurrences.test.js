@@ -140,7 +140,7 @@ test('import: summary, one write, same file twice changes nothing, higher SEQUEN
   let color = 2;
   const choice = { mode: 'new', fallbackName: 'Calendario importado', nextColor: () => color++ };
   const r1 = await applyImport(s, read, choice, NOW);
-  assert.equal(r1.added, 4);
+  assert.equal(r1.added, 3);
   const newCol = r1.colIds[0];
   assert.equal(s.collection(newCol).name, 'Calendario importado');
   assert.ok(!JSON.stringify(s.collection(newCol)).includes('@'));
