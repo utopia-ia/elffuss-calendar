@@ -272,8 +272,9 @@ input[type="date"].v, input[type="time"].v { padding: 6px 8px; border-radius: 8p
 input[type="date"].v, input[type="time"].v { font-size: 15px; padding: 6px; }
 input[type="date"].v { min-width: 0; width: 8.9em; }
 input[type="time"].v { min-width: 0; width: 6.4em; }
+.h12 input[type="time"].v { width: 7.8em; } /* a 12-hour browser: «04:00 PM» with its icon */
 input.v.num { width: 64px; flex: none; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, .07); }
-.v.dt { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; align-items: center; }
+.v.dt { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
 .custom .v.dt, .row .v.dt:has(select) { flex-wrap: wrap; }
 .v.col { display: flex; flex-direction: column; align-items: stretch; }
 .v.sel { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }

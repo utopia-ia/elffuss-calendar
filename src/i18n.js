@@ -25,6 +25,11 @@ export function setLanguage(l, navLangs = []) {
   if (lang === 'es') locale = 'es-ES';
   else locale = navLangs.find((x) => /^en-/i.test(x)) || 'en-GB';
   if (typeof document !== 'undefined') document.documentElement.lang = lang;
+  // The native time field follows the browser's own clock: «04:00 PM» needs a wider box than «16:00».
+  if (typeof document !== 'undefined') {
+    const hc = new Intl.DateTimeFormat(navigator.language, { hour: 'numeric' }).resolvedOptions().hourCycle;
+    document.documentElement.classList.toggle('h12', hc === 'h11' || hc === 'h12');
+  }
 }
 
 export const currentLang = () => lang;
