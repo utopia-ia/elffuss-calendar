@@ -2,15 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 UtopiaIA
 # Publish the static app to the web server. Usage: ELFFUSS_HOST=user@host ELFFUSS_KEY=path deploy/publish.sh
-# Ships only what the browser needs; refuses to run with uncommitted changes.
+# Ships only what the browser needs, taken from the last commit (git archive), never from the working tree.
 set -eu
 cd "$(dirname "$0")/.."
 : "${ELFFUSS_HOST:?set ELFFUSS_HOST}" "${ELFFUSS_KEY:?set ELFFUSS_KEY}"
-if [ -n "$(git status --porcelain)" ]; then echo "uncommitted changes: commit first" >&2; exit 1; fi
 DEST=/var/www/calendar.elffuss.com/site
-rsync -rlt --delete --chmod=D755,F644 -e "ssh -i $ELFFUSS_KEY" \
-  --include='/index.html' --include='/app.css' --include='/sw.js' --include='/manifest.webmanifest' \
-  --include='/LICENSE' --include='/NOTICE' \
-  --include='/src/***' --include='/fonts/***' --include='/icons/***' --include='/vendor/***' \
-  --exclude='*' ./ "$ELFFUSS_HOST:$DEST/"
+STAGE=$(mktemp -d)
+trap 'rm -rf "$STAGE"' EXIT
+git archive HEAD index.html app.css sw.js manifest.webmanifest LICENSE NOTICE src fonts icons vendor | tar -x -C "$STAGE"
+rsync -rlt --delete -e "ssh -i $ELFFUSS_KEY" "$STAGE/" "$ELFFUSS_HOST:$DEST/"
+ssh -i "$ELFFUSS_KEY" "$ELFFUSS_HOST" "find $DEST -type d -exec chmod 755 {} + && find $DEST -type f -exec chmod 644 {} +"
 echo "published $(git rev-parse --short HEAD) to $DEST"
