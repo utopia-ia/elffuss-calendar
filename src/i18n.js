@@ -70,8 +70,8 @@ export function fmtHour(h) {
 export const fmtWeekday = (day, style = 'long') => fmt({ weekday: style }).format(dateOfDay(day));
 export const fmtDayMonth = (day) => fmt({ day: 'numeric', month: 'long' }).format(dateOfDay(day));
 export const fmtDayMonthShort = (day) => fmt({ day: 'numeric', month: 'short' }).format(dateOfDay(day));
-export const fmtFull = (day) => fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(dateOfDay(day));
-export const fmtFullYear = (day) => fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(dateOfDay(day));
+export const fmtFull = (day) => `${fmtWeekday(day)} ${fmtDayMonth(day)}`;
+export const fmtFullYear = (day) => `${fmtFull(day)} ${lang === 'es' ? 'de ' : ''}${ymdFromDay(day).y}`;
 export const fmtMonthYear = (day) => cap(fmt({ month: 'long', year: 'numeric' }).format(dateOfDay(day)));
 export const fmtMonth = (day) => cap(fmt({ month: 'long' }).format(dateOfDay(day)));
 export const fmtYear = (day) => String(ymdFromDay(day).y);

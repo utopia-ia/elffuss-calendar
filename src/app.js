@@ -171,14 +171,14 @@ function buildShell(root) {
   const r = app.refs;
   r.side = h('aside.side', { aria: { label: t('cal.mine') } });
   r.title = h('h1.ptitle', { id: 'ptitle' });
-  r.prev = h('button.ib.nav', { type: 'button', on: { click: () => step(-1) } }, icon('back'));
-  r.next = h('button.ib.nav', { type: 'button', on: { click: () => step(1) } }, icon('next'));
-  r.todayBtn = h('button.today-btn', { type: 'button', on: { click: app.goToday } }, t('today'));
-  r.search = h('button.ib.search', { type: 'button', aria: { label: t('search') }, on: { click: () => app.openPage('buscar') } }, icon('search'));
-  r.gear = h('button.ib.gear', { type: 'button', aria: { label: t('settings') }, on: { click: () => app.openPage('ajustes') } }, icon('gear'));
-  r.newBtn = h('button.btn.sm.new', { type: 'button', on: { click: () => app.newEvent({}) } }, icon('plus', 's'), t('new'));
+  r.prev = h('button.ib.nav', { type: 'button', 'aria-keyshortcuts': 'ArrowLeft', on: { click: () => step(-1) } }, icon('back'));
+  r.next = h('button.ib.nav', { type: 'button', 'aria-keyshortcuts': 'ArrowRight', on: { click: () => step(1) } }, icon('next'));
+  r.todayBtn = h('button.today-btn', { type: 'button', title: `${t('today')} (T)`, 'aria-keyshortcuts': 't', on: { click: app.goToday } }, t('today'));
+  r.search = h('button.ib.search', { type: 'button', title: `${t('search')} (/)`, 'aria-keyshortcuts': '/', aria: { label: t('search') }, on: { click: () => app.openPage('buscar') } }, icon('search'));
+  r.gear = h('button.ib.gear', { type: 'button', title: t('settings'), aria: { label: t('settings') }, on: { click: () => app.openPage('ajustes') } }, icon('gear'));
+  r.newBtn = h('button.btn.sm.new', { type: 'button', title: `${t('newEvent')} (N)`, 'aria-keyshortcuts': 'n', on: { click: () => app.newEvent({}) } }, icon('plus', 's'), t('new'));
   r.seg = seg();
-  r.top = h('header.top', null,
+  r.top = h('header.topbar', null,
     h('span.brand.phone-only', null, leaf(), h('span', { text: t('app.title') })),
     r.title, h('span.navs', null, r.prev, r.next), r.todayBtn, h('span.grow'), r.seg, r.search, r.gear, r.newBtn);
   r.notices = h('div.notices');
@@ -229,10 +229,11 @@ function renderSide() {
       h('button.ib.more', { type: 'button', aria: { label: t('cal.options', c.name) }, on: { click: () => app.openCalendar(c.id) } }, icon('more', 's'))));
   }
   r.side.append(list);
+  const cur = (p) => (app.state.page === p ? 'page' : null);
   r.side.append(h('div.side-foot', null,
-    h('button.side-link', { type: 'button', on: { click: () => app.openPage('cumpleanos') } }, icon('gift', 's'), t('bday.title')),
+    h('button.side-link', { type: 'button', aria: { current: cur('cumpleanos') }, on: { click: () => app.openPage('cumpleanos') } }, icon('gift', 's'), t('bday.title')),
     h('button.side-link', { type: 'button', on: { click: () => app.openIO() } }, icon('import', 's'), t('io.title')),
-    h('button.side-link', { type: 'button', on: { click: () => app.openPage('ajustes') } }, icon('gear', 's'), t('settings'))));
+    h('button.side-link', { type: 'button', aria: { current: cur('ajustes') }, on: { click: () => app.openPage('ajustes') } }, icon('gear', 's'), t('settings'))));
 }
 
 function miniMonth() {
@@ -329,6 +330,8 @@ function render() {
   const label = { agenda: ['prev.agenda', 'next.agenda'], dia: ['prev.day', 'next.day'], semana: ['prev.week', 'next.week'], mes: ['prev.month', 'next.month'] }[view];
   r.prev.setAttribute('aria-label', t(label[0]));
   r.next.setAttribute('aria-label', t(label[1]));
+  r.prev.title = `${t(label[0])} (←)`;
+  r.next.title = `${t(label[1])} (→)`;
   renderSide();
   notices();
   periodBar();

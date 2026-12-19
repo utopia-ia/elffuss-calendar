@@ -70,7 +70,7 @@ function makeUI(page, wide, base) {
     },
     editor: () => page.locator('dialog.editor'),
     async newEvent() {
-      await (wide ? page.locator('.top .new') : page.locator('.fab')).click();
+      await (wide ? page.locator('.topbar .new') : page.locator('.fab')).click();
       await ui.editor().waitFor();
     },
     async fill({ kind, title, date, time, endDate, endTime, allDay, where, with: withWho }) {
@@ -96,16 +96,16 @@ function makeUI(page, wide, base) {
       await ui.editor().waitFor({ state: 'detached' });
     },
     async view(name) {
-      await page.locator('.top .seg button', { hasText: name }).click();
+      await page.locator('.topbar .seg button', { hasText: name }).click();
     },
     async next() {
-      await (wide ? page.locator('.top .navs button').nth(1) : page.locator('.pbar button').nth(1)).click();
+      await (wide ? page.locator('.topbar .navs button').nth(1) : page.locator('.pbar button').nth(1)).click();
     },
     async settings() {
       if (await page.locator('.page h1', { hasText: 'Ajustes' }).isVisible()) return;
       if (await page.locator('.mainc.paged').count()) await page.locator('.page-h button').first().click();
       if (wide) await page.locator('.side .side-link', { hasText: 'Ajustes' }).click();
-      else await page.locator('.top .gear').click();
+      else await page.locator('.topbar .gear').click();
       await page.locator('.page h1', { hasText: 'Ajustes' }).waitFor();
     },
     async birthdays() {
@@ -156,7 +156,7 @@ async function gone(locator, timeout = 6000) {
 
 test('first run: two calendars, the default view and «Se guarda en este aparato»', async ({ ui, page, wide }) => {
   await ui.open();
-  await seen(page.locator('.top .seg button[aria-pressed="true"]', { hasText: wide ? 'Mes' : 'Agenda' }));
+  await seen(page.locator('.topbar .seg button[aria-pressed="true"]', { hasText: wide ? 'Mes' : 'Agenda' }));
   await seen(page.locator('.notice', { hasText: 'Se guarda en este aparato' }));
   await ui.settings();
   await seen(page.locator('.page .row', { hasText: 'Mi calendario' }));
@@ -198,7 +198,7 @@ test('US-1: add an event, see it in every view, reload, edit, move and delete', 
     await seen(page.locator('.mlist .ev', { hasText: 'Cena con Bea' }));
   }
   // Arrows move the month and «Hoy» comes back.
-  const title = async () => (wide ? page.locator('.top .ptitle').textContent() : page.locator('.pbar .ptitle-s').textContent());
+  const title = async () => (wide ? page.locator('.topbar .ptitle').textContent() : page.locator('.pbar .ptitle-s').textContent());
   await ui.next();
   assert.equal(await title(), 'Enero de 2027');
   await page.locator('.today-btn').click();
@@ -454,7 +454,7 @@ test('English second; weeks start on Monday in Spanish', async ({ ui, page, wide
   await page.locator('select[name="lang"]').selectOption('en');
   await seen(page.locator('.page h1', { hasText: 'Settings' }));
   await page.locator('.page-h button').first().click();
-  await seen(page.locator('.top .seg button', { hasText: 'Month' }));
+  await seen(page.locator('.topbar .seg button', { hasText: 'Month' }));
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
 });
 

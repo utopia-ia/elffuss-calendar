@@ -6,7 +6,7 @@
 import { h, icon } from '../dom.js';
 import { t, fmtTime, fmtHour, fmtWeekday, fmtFullYear } from '../i18n.js';
 import { DAY_MS, ymdFromDay } from '../ics/civil.js';
-import { shownTitle, kindIcon, tintClass, subLine } from '../ui.js';
+import { shownTitle, shortTitle, kindIcon, tintClass, subLine } from '../ui.js';
 
 const HOUR_PX = 48;
 
@@ -63,7 +63,7 @@ export function renderGrid(app, el, days) {
       const e = o.allDay ? o.endDay : Math.ceil(o.endWall / DAY_MS);
       if (d < s || d >= e) continue;
       cell.append(h(`button.chip.${tintClass(app, o.colId)}`, { type: 'button', aria: { label: `${shownTitle(o.v)}, ${t('allday')}` }, on: { click: () => app.openOccurrence(o) } },
-        kindIcon(o.v), h('span', { text: shownTitle(o.v) })));
+        kindIcon(o.v), h('span', { text: shortTitle(o.v, ymdFromDay(d).y) })));
     }
     strip.append(cell);
   }
@@ -118,7 +118,6 @@ export function renderGrid(app, el, days) {
   }
   scroller.append(body);
   wrap.append(scroller);
-  wrap.append(h('p.g-hint', null, icon('plus', 'xs'), t('slot.new')));
   el.append(wrap);
 
   // Scroll to the morning, or to now when today is shown, once per view and date.

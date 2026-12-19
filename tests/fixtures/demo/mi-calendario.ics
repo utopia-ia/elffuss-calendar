@@ -9,7 +9,7 @@ DTEND;TZID=Europe/Madrid:20261216T103000
 SUMMARY:Dentista
 LOCATION:Clínica Ibiza\, calle de Ibiza 12
 X-ELFFUSS-KIND:APPOINTMENT
-X-ELFFUSS-WITH:Dra. López
+X-ELFFUSS-WITH:Lucía
 END:VEVENT
 BEGIN:VEVENT
 UID:demo-cena-bea@elffuss

@@ -89,7 +89,7 @@ export default {
   'alarm.otherHint': 'A file with this event: your phone’s calendar opens it with its own alarms.',
   'alarm.notify': 'Also alert me with a notification',
   'alarm.notifyOn': 'While the app is open, it also alerts you with a notification.',
-  'alarm.notifyBlocked': 'Notifications are blocked for this page in the browser.',
+  'alarm.notifyBlocked': 'Notifications are blocked for this page. You can allow them in the site permissions, next to the address.',
 
   'delete.event': 'Delete', 'delete.sure': (title) => `Delete “${title}”?`,
   'scope.edit': 'This event repeats', 'scope.delete': 'This event repeats',
@@ -99,6 +99,7 @@ export default {
   'zone.in': (time, city) => `${time} in ${city}`,
   'zone.gap': (time) => `That time does not exist that day because of the clock change: it shows at ${time}.`,
   'zone.device': (z) => `This device’s (${z})`,
+  'zone.other': 'Another time zone',
   'zone.label': (city) => `${city} time`,
 
   'bday.of': (name) => `${name}’s birthday`,

@@ -10,6 +10,12 @@ import { dayOf, ymdFromDay } from '../ics/civil.js';
 import { birthdayName, tintClass } from '../ui.js';
 import { pickFiles } from './settings.js';
 
+/** «La abuela» → «A»: the initial of the person, not of the article. */
+function initial(name) {
+  const n = name.replace(/^(la|el|los|las|mi|tu|the|my)\s+/i, '');
+  return (n[0] || name[0] || '?').toLocaleUpperCase();
+}
+
 /** Every birthday with its next date on or after `today`. */
 export function upcomingBirthdays(app, today) {
   const year = ymdFromDay(today).y;
@@ -43,7 +49,7 @@ export function renderBirthdays(app, el) {
     const g = h('div.group.cards');
     for (const b of soon) {
       g.append(h('button.bcard', { type: 'button', on: { click: () => open(b) } },
-        h(`span.av.${tintClass(app, b.it.colId)}`, { aria: { hidden: 'true' }, text: (b.name[0] || '?').toLocaleUpperCase() }),
+        h(`span.av.${tintClass(app, b.it.colId)}`, { aria: { hidden: 'true' }, text: initial(b.name) }),
         h('span.t', null, h('b', { text: b.name }), h('small', { text: dateLine(b) }), h('small.ink', { text: t('bday.in', b.inDays) }))));
     }
     page.append(g);

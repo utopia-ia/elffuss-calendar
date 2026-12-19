@@ -7,7 +7,7 @@
 import { h, icon } from '../dom.js';
 import { t, fmtTime, fmtFullYear, fmtDayMonth, weekdayNames, startOfWeek, dayHeading } from '../i18n.js';
 import { ymdFromDay, dayFromYmd, daysInMonth } from '../ics/civil.js';
-import { shownTitle, kindIcon, tintClass, eventRow } from '../ui.js';
+import { shownTitle, shortTitle, kindIcon, tintClass, eventRow } from '../ui.js';
 import { startDayOf } from '../model/occurrences.js';
 
 export function renderMonth(app, el) {
@@ -85,7 +85,7 @@ export function renderMonth(app, el) {
         const shown = list.length > limit ? list.slice(0, limit - 1) : list;
         for (const o of shown) {
           cell.append(h(`button.me1.${tintClass(app, o.colId)}${o.allDay ? '.all' : ''}`, { type: 'button', aria: { label: `${shownTitle(o.v)}${o.allDay ? '' : `, ${fmtTime(o.startWall)}`}` }, on: { click: (e) => { e.stopPropagation(); app.openOccurrence(o); } } },
-            o.allDay ? null : h('span.dot'), kindIcon(o.v), h('span.t', { text: shownTitle(o.v) })));
+            o.allDay ? null : h('span.dot'), kindIcon(o.v), h('span.t', { text: shortTitle(o.v, ymdFromDay(d).y) })));
         }
         if (list.length > shown.length) {
           cell.append(h('button.me1.more', { type: 'button', on: { click: (e) => { e.stopPropagation(); app.go('dia', d); } } }, t('nMore', list.length - shown.length)));

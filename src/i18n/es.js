@@ -89,7 +89,7 @@ export default {
   'alarm.otherHint': 'Un archivo con este evento: el calendario del móvil lo abre con sus propias alarmas.',
   'alarm.notify': 'Avisar también con una notificación',
   'alarm.notifyOn': 'Con la app abierta, también te avisa con una notificación.',
-  'alarm.notifyBlocked': 'Las notificaciones están bloqueadas para esta página en el navegador.',
+  'alarm.notifyBlocked': 'Las notificaciones están bloqueadas para esta página. Puedes permitirlas en los permisos del sitio, junto a la dirección.',
 
   'delete.event': 'Borrar', 'delete.sure': (title) => `¿Borrar «${title}»?`,
   'scope.edit': 'Este evento se repite', 'scope.delete': 'Este evento se repite',
@@ -99,6 +99,7 @@ export default {
   'zone.in': (time, city) => `${time} en ${city}`,
   'zone.gap': (time) => `Esa hora no existe ese día por el cambio de hora: se muestra a las ${time}.`,
   'zone.device': (z) => `La de este aparato (${z})`,
+  'zone.other': 'Otra zona horaria',
   'zone.label': (city) => `Hora de ${city}`,
 
   'bday.of': (name) => `Cumpleaños de ${name}`,

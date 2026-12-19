@@ -253,7 +253,7 @@ export function openEditor(app, opts = {}) {
             rows.push(row(t('f.with'), fields.with));
           }
           fields.where = input({ name: 'where', value: v.location?.text || '', placeholder: t('ph.where'), maxlength: MAX.text });
-          rows.push(h('div.row.top', null, h('label.k', { for: 'f-where', text: t('f.where') }), h('div.v.col', null, fields.where, placeLine())));
+          rows.push(h('div.row.start', null, h('label.k', { for: 'f-where', text: t('f.where') }), h('div.v.col', null, fields.where, placeLine())));
           fields.where.id = 'f-where';
           body.append(h('div.group', null, ...rows));
         }
@@ -313,8 +313,9 @@ export function openEditor(app, opts = {}) {
         // Reminders.
         body.append(h('h3.sec', { id: 'alarms-h', text: t('alarms') }));
         body.append(alarmsGroup());
-        body.append(h('p.foot', { text: t('alarm.line') }));
-        body.append(notifyLine());
+        body.append(h('p.foot', null, t('alarm.line'), notifyNote()));
+        const notify = notifyLine();
+        if (notify) body.append(notify);
         body.append(h('button.row-btn', { type: 'button', on: { click: otherCalendar } }, icon('calplus', 's'),
           h('span', null, h('b', { text: t('alarm.other') }), h('small', { text: t('alarm.otherHint') }))));
 
@@ -328,7 +329,7 @@ export function openEditor(app, opts = {}) {
         fields.notes.value = v.notes || '';
         body.append(h('div.group', null,
           h('label.row', null, h('span.k', { text: t('f.calendar') }), h('span.v.sel', null, dot, calSel)),
-          h('label.row.top', null, h('span.k', { text: t('f.notes') }), fields.notes)));
+          h('label.row.start', null, h('span.k', { text: t('f.notes') }), fields.notes)));
 
         if (existing) {
           body.append(h('button.btn.text.danger.del', { type: 'button', on: { click: remove } }, icon('trash', 's'), t('delete.event')));
@@ -360,9 +361,21 @@ export function openEditor(app, opts = {}) {
 
       function zoneRow() {
         const zone = v.tz || null;
+        // The device's own zone needs no row; another zone (a trip, an import) is shown.
+        if (!zone || zone === app.tz) {
+          const more = h('button.linkbtn.zone', { type: 'button' }, icon('globe', 'xs'), t('zone.other'));
+          const holder = h('div.row.quiet', null, more);
+          more.addEventListener('click', () => { collect(); v.tz = v.tz || app.tz; const r = zoneRow2(); holder.replaceWith(r); r.querySelector('button')?.click(); });
+          return holder;
+        }
+        return zoneRow2();
+      }
+
+      function zoneRow2() {
+        const zone = v.tz || null;
         const label = zone ? zoneCity(zone) : t('zone.device', zoneCity(app.tz));
         const out = h('div.row', null, h('span.k', { text: t('f.tz') }));
-        const show = h('button.v.linkish', { type: 'button', aria: { label: `${t('f.tz')}: ${label}` } }, label, icon('chevd', 'xs'));
+        const show = h('button.v.linkish', { type: 'button', aria: { label: `${t('f.tz')}: ${label}` } }, label);
         show.addEventListener('click', () => {
           collect();
           const sel = h('select.v', { name: 'tz', aria: { label: t('f.tz') } });
@@ -475,7 +488,7 @@ export function openEditor(app, opts = {}) {
         });
         if (alarms.length < 3) {
           const opts = v.all_day ? ALLDAY_ALARMS : TIMED_ALARMS;
-          const sel = h('select.v.add', { name: 'alarm-add', aria: { label: t('alarm.add') } }, h('option', { value: '' }, `+ ${t('alarm.add')}`));
+          const sel = h('select.v.add', { name: 'alarm-add', aria: { label: t('alarm.add') } }, h('option', { value: '' }, t('alarm.add')));
           opts.forEach((a, i) => { if (!alarms.some((x) => JSON.stringify(x) === JSON.stringify(a))) sel.append(h('option', { value: String(i) }, alarmLabel(a))); });
           sel.addEventListener('change', () => {
             if (sel.value === '') return;
@@ -490,14 +503,19 @@ export function openEditor(app, opts = {}) {
         return g;
       }
 
-      function notifyLine() {
+      function notifyNote() {
         if (!('Notification' in window)) return null;
-        if (Notification.permission === 'granted') return h('p.foot', { text: t('alarm.notifyOn') });
-        if (Notification.permission === 'denied') return h('p.foot', { text: t('alarm.notifyBlocked') });
+        if (Notification.permission === 'granted') return ` ${t('alarm.notifyOn')}`;
+        if (Notification.permission === 'denied') return ` ${t('alarm.notifyBlocked')}`;
+        return null;
+      }
+
+      function notifyLine() {
+        if (!('Notification' in window) || Notification.permission !== 'default') return null;
         return h('button.linkbtn.notify', { type: 'button', on: { click: async (e) => {
           const b = e.currentTarget;
           try { await Notification.requestPermission(); } catch { /* ignored */ }
-          b.replaceWith(notifyLine() || h('span'));
+          b.replaceWith(h('p.foot', { text: Notification.permission === 'granted' ? t('alarm.notifyOn') : t('alarm.notifyBlocked') }));
         } } }, icon('bell', 'xs'), t('alarm.notify'));
       }
 

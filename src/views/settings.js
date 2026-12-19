@@ -36,7 +36,7 @@ export function pickFiles(app, accept = '.ics,.zip,.vcf,text/calendar,text/vcard
 }
 
 function line(iconName, text, sub = null) {
-  return h('div.row', null, iconName ? icon(iconName, 's muted') : null, h('span.t', null, h('b.plain', { text }), sub ? h('small', { text: sub }) : null));
+  return h('div.row', null, iconName ? icon(iconName, 's muted') : null, h('span.t', null, h('b.plain.wrap', { text }), sub ? h('small.wrap', { text: sub }) : null));
 }
 
 export function openImport(app, read) {
@@ -83,7 +83,7 @@ export function openImport(app, read) {
 
       const s = summary(read);
       const nothing = !read.calendars.length || !s.events;
-      body.append(h('div.group', null,
+      body.append(h('div.group.lines', null,
         h('div.row.file', null, h('span.ic.lg', { aria: { hidden: 'true' } }, icon('file')), h('span.t', null, h('b', { text: fileName }), h('small', { text: t('imp.brings') }))),
         read.calendars.length > 1 ? line('cal', t('imp.calendars', read.calendars.length), read.calendars.map((c) => calendarNameFor(c, t('cal.imported'))).join(', ')) : null,
         line('cal', t('imp.events', s.events)),
@@ -119,7 +119,7 @@ export function openImport(app, read) {
       rOld.addEventListener('change', sync);
       sel.addEventListener('change', () => check());
       body.append(h('h3.sec', { text: t('imp.where') }), h('div.group', { role: 'radiogroup', aria: { label: t('imp.where') } },
-        h('label.row', null, rNew, h('span.t', null, h('b', { text: newName }))),
+        h('label.row', null, rNew, h('span.t', null, h('b.wrap', { text: newName }))),
         own.length ? h('label.row', null, rOld, h('span.t', null, h('b', { text: t('imp.existing') })), sel) : null));
       body.append(h('p.foot', { text: t('imp.same') }));
       const warn = h('p.foot.warn', { role: 'alert' });
@@ -160,7 +160,7 @@ export function openIO(app) {
           h('span.t', null, h('b', { text: t('io.exportAll') }), h('small.wrap', { text: t('io.exportAllHint') })))));
       const cals = h('div.group');
       for (const c of app.store.collections()) {
-        cals.append(h('button.row', { type: 'button', on: { click: () => exportOneCalendar(app, c.id) } }, h(`span.dot.t${c.color}`), h('span.t', null, h('b', { text: t('io.export', c.name) }))));
+        cals.append(h('button.row', { type: 'button', on: { click: () => exportOneCalendar(app, c.id) } }, h('span.ic.dotbox', { aria: { hidden: 'true' } }, h(`span.dot.t${c.color}`)), h('span.t', null, h('b', { text: t('io.export', c.name) }))));
       }
       body.append(h('h3.sec', { text: t('io.exportSection') }), cals);
       dlg.append(body);
@@ -197,7 +197,7 @@ export function openCalendarSheet(app, colId = null) {
       }
       body.append(h('div.group', null,
         h('label.row', null, h('span.k', { text: t('cal.name') }), name),
-        h('div.row.top', null, h('span.k', { id: 'color-k', text: t('cal.color') }), swatches)));
+        h('div.row.stack', null, h('span.k', { id: 'color-k', text: t('cal.color') }), swatches)));
       swatches.setAttribute('aria-labelledby', 'color-k');
       if (col) {
         body.append(h('div.group', null,
@@ -249,9 +249,9 @@ export function renderSettings(app, el) {
   const lastExport = store.getMeta('lastExport');
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   page.append(h('h2.sec', { text: t('set.where') }), h('div.group', null,
-    h('div.row.top', null, h('span.ic', { aria: { hidden: 'true' } }, icon('lock', 's')), h('span.t', null, h('b.wrap', { text: t('set.whereBody') }), persistLine,
+    h('div.row.start', null, h('span.ic', { aria: { hidden: 'true' } }, icon('lock', 's')), h('span.t', null, h('b.wrap', { text: t('set.whereBody') }), persistLine,
       h('small.wrap', { text: lastExport ? t('set.lastExport', fmtFullYear(Math.floor(utcToWall(lastExport, app.tz) / DAY_MS))) : t('set.noExport') }))),
-    !standalone ? h('div.row.top', null, h('span.ic', { aria: { hidden: 'true' } }, icon('home', 's')), h('span.t', null, h('b.wrap.plain', { text: t('install.body') }), h('small.wrap', { text: t('install.ios') })),
+    !standalone ? h('div.row.start', null, h('span.ic', { aria: { hidden: 'true' } }, icon('home', 's')), h('span.t', null, h('b.wrap.plain', { text: t('install.body') }), h('small.wrap', { text: t('install.ios') })),
       app.installPrompt ? h('button.btn.sm', { type: 'button', on: { click: () => app.installPrompt.prompt() } }, t('install.action')) : null) : null,
     h('button.row.action', { type: 'button', on: { click: () => pickFiles(app) } }, h('span.ic.brass', { aria: { hidden: 'true' } }, icon('import', 's')), h('span.t', null, h('b', { text: t('io.import') }), h('small.wrap', { text: t('io.importHint') }))),
     h('button.row.action', { type: 'button', on: { click: () => app.exportAll() } }, h('span.ic.brass', { aria: { hidden: 'true' } }, icon('export', 's')), h('span.t', null, h('b', { text: t('io.exportAll') }), h('small.wrap', { text: t('io.exportAllHint') })))));
@@ -260,7 +260,7 @@ export function renderSettings(app, el) {
   const cals = h('div.group');
   for (const c of store.collections()) {
     const n = store.count(c.id);
-    cals.append(h('button.row', { type: 'button', on: { click: () => app.openCalendar(c.id) } }, h(`span.dot.t${c.color}`),
+    cals.append(h('button.row', { type: 'button', on: { click: () => app.openCalendar(c.id) } }, h('span.ic.dotbox', { aria: { hidden: 'true' } }, h(`span.dot.t${c.color}`)),
       h('span.t', null, h('b', { text: c.name }), h('small', { text: [t('set.events', n), app.isShown(c.id) ? null : t('set.hidden')].filter(Boolean).join(' · ') })), icon('next', 'xs chev')));
   }
   cals.append(h('button.row.action', { type: 'button', on: { click: () => app.openCalendar(null) } }, h('span.ic.brass', { aria: { hidden: 'true' } }, icon('plus', 's')), h('span.t', null, h('b', { text: t('cal.new') }))));
@@ -268,7 +268,7 @@ export function renderSettings(app, el) {
   page.append(h('h2.sec', { text: t('set.calendars') }), cals);
 
   // Reminders.
-  const rem = h('div.group', null, h('div.row.top', null, h('span.ic', { aria: { hidden: 'true' } }, icon('bell', 's')), h('span.t', null, h('b.wrap.plain', { text: t('alarm.line') }))));
+  const rem = h('div.group', null, h('div.row.start', null, h('span.ic', { aria: { hidden: 'true' } }, icon('bell', 's')), h('span.t', null, h('b.wrap.plain', { text: t('alarm.line') }))));
   if ('Notification' in window) {
     if (Notification.permission === 'default') {
       rem.append(h('button.row.action', { type: 'button', on: { click: async () => { try { await Notification.requestPermission(); } catch { /* ignored */ } app.render(); } } }, h('span.ic.brass', { aria: { hidden: 'true' } }, icon('bell', 's')), h('span.t', null, h('b', { text: t('alarm.notify') }))));
@@ -288,7 +288,7 @@ export function renderSettings(app, el) {
 
   // About.
   page.append(h('h2.sec', { text: t('set.about') }), h('div.group', null,
-    h('div.row.top', null, h('span.ic', { aria: { hidden: 'true' } }, icon('shield', 's')), h('span.t', null, h('b.wrap.plain', { text: t('set.aboutBody') }), h('small', { text: `Elffuss Calendar ${VERSION} · © 2026 UtopiaIA` }))),
+    h('div.row.start', null, h('span.ic', { aria: { hidden: 'true' } }, icon('shield', 's')), h('span.t', null, h('b.wrap.plain', { text: t('set.aboutBody') }), h('small', { text: `Elffuss Calendar ${VERSION} · © 2026 UtopiaIA` }))),
     h('a.row.action', { href: SITE, target: '_blank', rel: 'noopener noreferrer' }, h('span.ic.brass', { aria: { hidden: 'true' } }, icon('globe', 's')), h('span.t', null, h('b', { text: 'elffuss.com' })))));
   el.append(page);
 }

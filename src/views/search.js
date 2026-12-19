@@ -44,7 +44,7 @@ export function renderSearch(app, el) {
       const when = next ? capitalize(fmtDateShort(next.allDay ? next.startDay : Math.floor(next.startWall / 86400000))) : (hasAnyDate(it.values) ? '' : t('repeat.noDates'));
       const sub = [when, it.values.location?.text, app.store.collection(it.colId)?.name].filter(Boolean).join(' · ');
       results.append(h('button.row.res', { type: 'button', role: 'listitem', on: { click: () => app.newEvent({ colId: it.colId, docId: it.id }) } },
-        h(`span.dot.${tintClass(app, it.colId)}`), h('span.t', null, h('b', { text: shownTitle(it.values) }), h('small', { text: sub }))));
+        h('span.ic.dotbox', { aria: { hidden: 'true' } }, h(`span.dot.${tintClass(app, it.colId)}`)), h('span.t', null, h('b', { text: shownTitle(it.values) }), h('small', { text: sub }))));
     }
   };
   q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 120); });

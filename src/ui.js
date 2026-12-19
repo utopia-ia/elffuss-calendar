@@ -69,6 +69,14 @@ export function shownTitle(v) {
   return v.title;
 }
 
+/** «La abuela · 86» in tight places (month cells, all-day chips). */
+export function shortTitle(v, year) {
+  if (v.kind !== 'birthday') return shownTitle(v);
+  const name = capitalize(birthdayName(v.title));
+  const age = ageIn(v.birth_year, year);
+  return age == null ? name : `${name} · ${age}`;
+}
+
 export function birthdayLine(v, year) {
   const age = ageIn(v.birth_year, year);
   if (age == null) return '';
